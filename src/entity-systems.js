@@ -99,6 +99,7 @@ export function updateCollectibleEntity(game, entity, deltaSeconds, state) {
     width: entity.width,
     height: entity.height,
   })) {
+    game.audio?.chest();
     entity.active = false;
     entity.view.visible = false;
     game.spawnBurst(entity.x + entity.width / 2, entity.y, game.config.crystals.chestCoinCount, entity.platform);

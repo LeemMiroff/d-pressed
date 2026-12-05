@@ -17,6 +17,7 @@ import { loadStoneGeometry } from './stone-geometry.js';
 import { loadPlatformSupports } from './platform-supports.js';
 import { loadPlatformFoliage } from './platform-foliage.js';
 import { loadCliffWear } from './cliff-surface.js';
+import { Sound } from './audio.js';
 
 async function start() {
   const mount = document.querySelector('#app');
@@ -47,10 +48,13 @@ async function start() {
       return null;
     }),
   ]);
-  const game = new ThreeGame(canvas, config, { wall, model, character, platform, cliff, supports, foliage, cliffWear });
+  const audio = new Sound();
+  const game = new ThreeGame(canvas, config, { wall, model, character, platform, cliff, supports, foliage, cliffWear }, audio);
   const inspector = new ThreeInspector(config, game);
   let pointerId = null;
   const setHeld = (held) => { game.input.held = held; };
+  window.addEventListener('pointerdown', () => audio.unlock(), { passive: true });
+  window.addEventListener('keydown', () => audio.unlock(), { passive: true });
   canvas.addEventListener('pointerdown', (event) => { pointerId = event.pointerId; canvas.setPointerCapture?.(pointerId); setHeld(true); if (game.gameOver) game.restart(); }, { passive: false });
   canvas.addEventListener('pointerup', (event) => { if (event.pointerId === pointerId) { pointerId = null; setHeld(false); } }, { passive: false });
   canvas.addEventListener('pointercancel', () => { pointerId = null; setHeld(false); }, { passive: false });

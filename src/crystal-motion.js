@@ -21,6 +21,7 @@ export class CrystalMotion {
     if (!entity.active || entity.collecting) return;
     const platform = entity.platform;
     if (platform) platform.crystals = platform.crystals.filter((crystal) => crystal !== entity);
+    this.game.audio?.reward();
     entity.collecting = true;
     entity.phase = 'bounce';
     entity.bounces = 0;

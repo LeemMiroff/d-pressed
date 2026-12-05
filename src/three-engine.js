@@ -64,8 +64,9 @@ function createCrystalGeometry() {
 }
 
 export class ThreeGame {
-  constructor(canvas, config, assets) {
+  constructor(canvas, config, assets, audio = null) {
     this.assets = assets;
+    this.audio = audio;
     this.canvas = canvas;
     this.config = config;
     this.scene = new THREE.Scene();
@@ -923,6 +924,7 @@ export class ThreeGame {
       this.crystalCount -= cost;
       this.cardLevels[card.id] = (this.cardLevels[card.id] || 0) + 1;
       this.updateCounter();
+      this.audio?.reward();
       if (this.crystalCount >= this.getRunCardPrice()) {
         this.openCardChoice();
         return;
@@ -935,6 +937,7 @@ export class ThreeGame {
     if (!this.choosingCard || this.crystalCount < REROLL_PRICE || this.enabledCardCount() <= 3) return;
     this.crystalCount -= REROLL_PRICE;
     this.updateCounter();
+    this.audio?.reward();
     this.openCardChoice();
   }
 
@@ -1577,6 +1580,7 @@ export class ThreeGame {
       if (crossed && horizontal && platform.y < (landing?.y ?? Infinity)) landing = platform;
     }
     if (landing) {
+      this.audio?.land();
       this.player.y = landing.y - this.player.height;
       this.player.vy = 0;
       this.player.groundedOn = landing;
@@ -1858,6 +1862,7 @@ export class ThreeGame {
       return;
     }
     if (this.attackCooldown > 0) return;
+    this.audio?.hit();
     const direction = Math.sign(this.player.vx) || (this.player.x < enemy.x ? 1 : -1);
     if (stomp) {
       const damage = this.cardBonus('stomp');
@@ -1875,6 +1880,7 @@ export class ThreeGame {
     enemy.view?.material?.emissive?.setHex(0xffd66b);
     enemy.hitFlightOffsetX = enemy.fleeing ? 0 : direction * 2;
     if (enemy.health <= 0) {
+      this.audio?.bonus();
       enemy.defeated = true;
       const deathPlatform = enemy.platform;
       if (deathPlatform?.spawnContent) deathPlatform.spawnContent.enemy = false;
@@ -2087,7 +2093,7 @@ export class ThreeGame {
     const maximum = station.label === 'SPEED' ? upgrades.speedMaximum : upgrades.damageMaximum;
     if (current >= maximum) return false;
     const cost = this.getUpgradeCost();
-    if (this.crystalCount < cost) return false;
+    if (this.crystalCount < cost) { this.audio?.deny(); return false; }
     this.crystalCount -= cost;
     this.upgradeCount += 1;
     station.level += 1;
@@ -2098,10 +2104,17 @@ export class ThreeGame {
       this.damage = Math.min(upgrades.damageMaximum, this.damage + upgrades.damageIncrement);
     }
     this.updateCounter();
+    this.audio?.reward();
     return true;
   }
 
-  setGameOver() { this.gameOver = true; this.setMode(GAME_STATES.GAME_OVER); this.gameOverPanel.hidden = false; this.input.held = false; }
+  setGameOver() {
+    if (!this.gameOver) this.audio?.over();
+    this.gameOver = true;
+    this.setMode(GAME_STATES.GAME_OVER);
+    this.gameOverPanel.hidden = false;
+    this.input.held = false;
+  }
   updateCounter() {
     this.counter.textContent = String(this.crystalCount);
     this.updateStationLabels();
