@@ -747,7 +747,7 @@ export class ThreeGame {
   createUi() {
     this.ui = document.createElement('div');
     this.ui.className = 'three-ui';
-    this.ui.innerHTML = '<div class="three-ui__counter">CRYSTALS <strong data-crystals>0</strong></div><div class="three-ui__stats" aria-live="off">FPS <strong data-fps>--</strong><br>TRIANGLES <strong data-triangles>--</strong><br>VERTICES <strong data-vertices>--</strong></div><div class="three-ui__player-stats">SPEED <strong data-player-speed>0</strong> / <strong data-player-max-speed>0</strong><br>DAMAGE <strong data-player-damage>0</strong></div><div class="three-ui__hint">HOLD / D TO MOVE RIGHT · R TO RESTART · P FOR MAX MODE</div><div class="three-ui__gameover" data-gameover hidden>GAME OVER<br><button type="button" data-restart>RESTART</button></div>';
+    this.ui.innerHTML = '<div class="three-ui__counter" role="group" aria-label="Кристаллы"><svg class="three-ui__crystal-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb5d5" d="M7 2h10l6 7-11 13L1 9z"/><path fill="#f65e9e" d="M7 2 9 9l3 13-11-13z"/><path fill="#d42e72" d="M17 2 15 9l-3 13L23 9z"/><path fill="#ff83b7" d="M7 2h10l-2 7H9z"/><path fill="#e84086" d="M9 9h6l-3 13z"/></svg><strong data-crystals>0</strong></div><div class="three-ui__stats" aria-live="off">FPS <strong data-fps>--</strong><br>TRIANGLES <strong data-triangles>--</strong><br>VERTICES <strong data-vertices>--</strong></div><div class="three-ui__player-stats">SPEED <strong data-player-speed>0</strong> / <strong data-player-max-speed>0</strong><br>DAMAGE <strong data-player-damage>0</strong></div><div class="three-ui__hint">HOLD / D TO MOVE RIGHT · R TO RESTART · P FOR MAX MODE</div><div class="three-ui__gameover" data-gameover hidden>GAME OVER<br><button type="button" data-restart>RESTART</button></div>';
     document.body.append(this.ui);
     this.counter = this.ui.querySelector('[data-crystals]');
     this.fpsCounter = this.ui.querySelector('[data-fps]');
@@ -973,6 +973,9 @@ export class ThreeGame {
     this.canvas.style.position = 'absolute';
     this.canvas.style.left = `${viewportLeft}px`;
     this.canvas.style.top = '0';
+    this.ui.style.left = `${viewportLeft}px`;
+    this.ui.style.width = `${viewportWidth}px`;
+    this.ui.style.right = 'auto';
     this.worldHeight = Math.max(240, height / (viewportWidth / this.config.world.width));
     this.config.world.height = this.worldHeight;
     this.config.platforms.startY = this.worldHeight - 24;
