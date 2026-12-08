@@ -813,7 +813,7 @@ export class ThreeGame {
       icon.className = 'three-ui__card-icon';
       icon.setAttribute('aria-hidden', 'true');
       const title = document.createElement('strong');
-      title.textContent = ({ damage: 'Урон', bounty: 'Бонус за килл', stomp: 'Урон сверху', speed: 'Скорость', attackSpeed: 'Темп ударов' })[card.id] ?? card.name;
+      title.textContent = ({ damage: 'Урон', bounty: 'Бонус за килл', speed: 'Скорость' })[card.id] ?? card.name;
       const setting = this.config.cards[card.id];
       const bonus = this.cardBonus(card.id);
       const nextBonus = Math.max((this.cardLevels[card.id] || 0) + 1, Number(setting.grantImmediately)) * setting.bonus;
