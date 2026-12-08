@@ -45,7 +45,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .three-ui__portal-curtain::before { top: 0; transform: translateY(calc(-1 * var(--curtain-offset))); }
 .three-ui__portal-curtain::after { bottom: 0; transform: translateY(var(--curtain-offset)); }
 .three-ui__cards {
-  position: absolute;
+  position: fixed;
   top: 50%;
   left: 0;
   right: auto;
