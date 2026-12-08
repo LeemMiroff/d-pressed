@@ -438,6 +438,10 @@ export class ThreeInspector {
   async persistSettings(payload, status = 'Сохранено для всех устройств') {
     const stampedPayload = { ...payload, _savedAt: Date.now() };
     try { localStorage.setItem('d-pressed-inspector-settings', JSON.stringify(stampedPayload)); } catch { /* storage may be unavailable */ }
+    if (!import.meta.env.DEV) {
+      this.root.querySelector('[data-status]').textContent = 'Сохранено только локально: сервер недоступен';
+      return;
+    }
     try {
       const response = await fetch('/__dpressed/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(stampedPayload) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -453,11 +457,15 @@ export class ThreeInspector {
 
   async loadPresets() {
     try {
-      const response = await fetch('/__dpressed/presets', { cache: 'no-store' });
+      const response = await fetch(`./presets.json?load=${Date.now()}`, { cache: 'no-store' });
       this.presets = response.ok ? await response.json() : {};
     } catch {
       this.presets = {};
     }
+    try {
+      const saved = JSON.parse(localStorage.getItem('d-pressed-inspector-presets') || 'null');
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) this.presets = { ...this.presets, ...saved };
+    } catch { /* local presets may be unavailable */ }
     this.renderPresetList();
   }
 
@@ -467,6 +475,11 @@ export class ThreeInspector {
   }
 
   async persistPresets(status = 'Пресет сохранён в файл') {
+    try { localStorage.setItem('d-pressed-inspector-presets', JSON.stringify(this.presets)); } catch { /* storage may be unavailable */ }
+    if (!import.meta.env.DEV) {
+      this.root.querySelector('[data-status]').textContent = 'Пресеты сохранены только локально';
+      return;
+    }
     try {
       const response = await fetch('/__dpressed/presets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.presets) });
       this.root.querySelector('[data-status]').textContent = response.ok ? status : 'Ошибка сохранения пресетов';

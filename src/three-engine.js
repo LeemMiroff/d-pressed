@@ -158,6 +158,7 @@ export class ThreeGame {
     this.createPool();
     this.createEntityPool();
     this.createUi();
+    this.createCrystalHud();
     this.resize();
     this.restart(false, true);
   }
@@ -747,9 +748,11 @@ export class ThreeGame {
   createUi() {
     this.ui = document.createElement('div');
     this.ui.className = 'three-ui';
-    this.ui.innerHTML = '<div class="three-ui__counter" role="group" aria-label="Кристаллы"><svg class="three-ui__crystal-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb5d5" d="M7 2h10l6 7-11 13L1 9z"/><path fill="#f65e9e" d="M7 2 9 9l3 13-11-13z"/><path fill="#d42e72" d="M17 2 15 9l-3 13L23 9z"/><path fill="#ff83b7" d="M7 2h10l-2 7H9z"/><path fill="#e84086" d="M9 9h6l-3 13z"/></svg><strong data-crystals>0</strong></div><div class="three-ui__stats" aria-live="off">FPS <strong data-fps>--</strong><br>TRIANGLES <strong data-triangles>--</strong><br>VERTICES <strong data-vertices>--</strong></div><div class="three-ui__player-stats">SPEED <strong data-player-speed>0</strong> / <strong data-player-max-speed>0</strong><br>DAMAGE <strong data-player-damage>0</strong></div><div class="three-ui__hint">HOLD / D TO MOVE RIGHT · R TO RESTART · P FOR MAX MODE</div><div class="three-ui__gameover" data-gameover hidden>GAME OVER<br><button type="button" data-restart>RESTART</button></div>';
+    this.ui.innerHTML = '<div class="three-ui__counter" role="group" aria-label="Кристаллы"><span class="three-ui__crystal-slot" data-crystal-icon aria-hidden="true"></span><strong data-crystals>0</strong></div><div class="three-ui__stats" aria-live="off">FPS <strong data-fps>--</strong><br>TRIANGLES <strong data-triangles>--</strong><br>VERTICES <strong data-vertices>--</strong></div><div class="three-ui__player-stats">SPEED <strong data-player-speed>0</strong> / <strong data-player-max-speed>0</strong><br>DAMAGE <strong data-player-damage>0</strong></div><div class="three-ui__hint">HOLD / D TO MOVE RIGHT · R TO RESTART · P FOR MAX MODE</div><div class="three-ui__gameover" data-gameover hidden>GAME OVER<br><button type="button" data-restart>RESTART</button></div>';
     document.body.append(this.ui);
     this.counter = this.ui.querySelector('[data-crystals]');
+    this.crystalIconSlot = this.ui.querySelector('[data-crystal-icon]');
+    this.statsPanel = this.ui.querySelector('.three-ui__stats');
     this.fpsCounter = this.ui.querySelector('[data-fps]');
     this.trianglesCounter = this.ui.querySelector('[data-triangles]');
     this.verticesCounter = this.ui.querySelector('[data-vertices]');
@@ -781,6 +784,18 @@ export class ThreeGame {
     this.portalCurtain.setAttribute('aria-hidden', 'true');
     this.portalCurtain.hidden = true;
     this.ui.append(this.portalCurtain);
+  }
+
+  createCrystalHud() {
+    this.hudScene = new THREE.Scene();
+    this.hudCamera = new THREE.OrthographicCamera(0, this.config.world.width, this.worldHeight, 0, 0.1, 200);
+    this.hudCrystal = new THREE.Mesh(
+      createCrystalGeometry(),
+      new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, depthTest: false, depthWrite: false }),
+    );
+    this.hudCrystal.castShadow = false;
+    this.hudCrystal.receiveShadow = false;
+    this.hudScene.add(this.hudCrystal);
   }
 
   openCardChoice() {
@@ -954,7 +969,8 @@ export class ThreeGame {
   }
 
   cardBonus(id) {
-    const setting = this.config.cards[id];
+    const setting = this.config.cards?.[id];
+    if (!setting) return 0;
     const purchasedLevels = setting.enabled ? this.cardLevels?.[id] || 0 : 0;
     return Math.max(purchasedLevels, Number(setting.grantImmediately)) * setting.bonus;
   }
@@ -992,6 +1008,26 @@ export class ThreeGame {
     this.camera.lookAt(this.config.world.width / 2, targetY, 0);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
+    this.hudCamera.left = 0;
+    this.hudCamera.right = this.config.world.width;
+    this.hudCamera.top = this.worldHeight;
+    this.hudCamera.bottom = 0;
+    this.hudCamera.position.set(this.config.world.width / 2, this.worldHeight / 2, 100);
+    this.hudCamera.lookAt(this.config.world.width / 2, this.worldHeight / 2, 0);
+    this.hudCamera.updateProjectionMatrix();
+    const worldScale = viewportWidth / this.config.world.width;
+    const gemSize = CRYSTAL_RADIUS * 2 * worldScale;
+    this.crystalIconSlot.style.width = `${gemSize}px`;
+    this.crystalIconSlot.style.height = `${gemSize}px`;
+    const iconBounds = this.crystalIconSlot.getBoundingClientRect();
+    const canvasBounds = this.canvas.getBoundingClientRect();
+    const counterBounds = this.ui.querySelector('.three-ui__counter').getBoundingClientRect();
+    this.statsPanel.style.top = `${Math.max(51, counterBounds.bottom - canvasBounds.top + 8)}px`;
+    this.hudCrystal.position.set(
+      (iconBounds.left + iconBounds.width / 2 - canvasBounds.left) / worldScale,
+      this.worldHeight - (iconBounds.top + iconBounds.height / 2 - canvasBounds.top) / worldScale,
+      0,
+    );
     this.renderer.setSize(viewportWidth, height, false);
     if (this.background) {
       this.background.scale.set(1, this.worldHeight / 240, 1);
@@ -1445,6 +1481,7 @@ export class ThreeGame {
       dt = 0;
     }
     const frameDelta = Math.min(dt, 0.1);
+    this.hudCrystal.rotation.y += frameDelta * (Number(this.config.crystals.rotationSpeed) || 1.8);
     this.accumulator += frameDelta;
     let steps = 0;
     while (this.accumulator >= STEP && steps < 16) { this.fixedUpdate(STEP); this.accumulator -= STEP; steps += 1; }
@@ -2203,6 +2240,11 @@ export class ThreeGame {
       });
     }
     this.renderer.render(this.scene, this.camera);
+    this.renderer.clearDepth();
+    const autoClear = this.renderer.autoClear;
+    this.renderer.autoClear = false;
+    this.renderer.render(this.hudScene, this.hudCamera);
+    this.renderer.autoClear = autoClear;
     this.updateRenderStats();
   }
 }

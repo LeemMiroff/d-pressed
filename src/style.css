@@ -4,9 +4,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .three-ui { position: fixed; top: 0; right: auto; bottom: 0; left: 0; pointer-events: none; color: #f3ddd3; font: 12px/1.35 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .three-ui__counter { position: absolute; top: 14px; left: 16px; display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: rgba(23,23,29,.75); border: 1px solid #8e6874; }
 .three-ui__counter strong { color: #fff; font-size: 15px; font-weight: 700; }
-.three-ui__crystal-icon { display: block; flex: none; width: 20px; height: 20px; transform-origin: center; animation: crystal-spin 1.8s linear infinite; }
-@keyframes crystal-spin { from { transform: perspective(28px) rotateY(0deg); } to { transform: perspective(28px) rotateY(360deg); } }
-@media (prefers-reduced-motion: reduce) { .three-ui__crystal-icon { animation: none; } }
+.three-ui__crystal-slot { display: block; flex: none; }
 .three-ui__stats { position: absolute; top: 51px; left: 16px; padding: 4px 10px 6px; color: #c7a8a4; background: rgba(23,23,29,.75); border: 1px solid #543642; font-size: 10px; line-height: 1.45; }
 .three-ui__stats strong { color: #fff; font-weight: 600; }
 .three-ui__player-stats { position: absolute; bottom: max(36px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); padding: 6px 10px; color: #c7a8a4; background: rgba(23,23,29,.75); border: 1px solid #543642; font-size: 10px; line-height: 1.45; }
